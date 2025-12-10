@@ -60,7 +60,7 @@
                             <input type="number"
                                 name="{{ $field }}"
                                 class="form-control input-jam"
-                                placeholder="1–24 jam"
+                                placeholder="range 1–24"
                                 min="1"
                                 max="24"
                                 required>
@@ -105,28 +105,52 @@
     </div>
 
     <script>
-        document.getElementById('formCreate').addEventListener('submit', function(e) {
+        // ====== VALIDASI REAL-TIME 1–24 ======
+        document.querySelectorAll('.input-jam').forEach(input => {
 
-            // Validasi 1–24 jam
-            let inputJam = document.querySelectorAll('.input-jam');
-            for (let x of inputJam) {
-                if (x.value < 1 || x.value > 24) {
-                    alert("Input " + x.name + " harus di antara 1–24 jam!");
-                    e.preventDefault();
+            let error = document.createElement('small');
+            error.classList.add('text-danger', 'd-block');
+            input.parentNode.appendChild(error);
+
+            input.addEventListener('input', function() {
+                if (this.value === "") {
+                    error.textContent = "";
+                    this.classList.remove("is-invalid");
                     return;
                 }
-            }
 
-            // Validasi 1–5
-            let inputRange = document.querySelectorAll('.input-range');
-            for (let y of inputRange) {
-                if (y.value < 1 || y.value > 5) {
-                    alert("Input " + y.name + " hanya boleh 1–5!");
-                    e.preventDefault();
+                if (this.value < 1 || this.value > 24) {
+                    this.classList.add("is-invalid");
+                    error.textContent = "Nilai harus 1–24!";
+                } else {
+                    this.classList.remove("is-invalid");
+                    error.textContent = "";
+                }
+            });
+        });
+
+        // ====== VALIDASI REAL-TIME 1–5 ======
+        document.querySelectorAll('.input-range').forEach(input => {
+
+            let error = document.createElement('small');
+            error.classList.add('text-danger', 'd-block');
+            input.parentNode.appendChild(error);
+
+            input.addEventListener('input', function() {
+                if (this.value === "") {
+                    error.textContent = "";
+                    this.classList.remove("is-invalid");
                     return;
                 }
-            }
 
+                if (this.value < 1 || this.value > 5) {
+                    this.classList.add("is-invalid");
+                    error.textContent = "Nilai harus 1–5!";
+                } else {
+                    this.classList.remove("is-invalid");
+                    error.textContent = "";
+                }
+            });
         });
     </script>
 </body>
