@@ -16,7 +16,7 @@
             </a>
         </li>
         <li class="nav-item mb-2">
-            <a class="nav-link text-white px-3 py-2 rounded" href="/import">
+            <a class="nav-link text-white px-3 py-2 rounded" href="/dataset/import">
                 <i class="bi bi-folder-fill me-2"></i> Import Data
             </a>
         </li>

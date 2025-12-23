@@ -2,46 +2,90 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Dataset;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ *
+ * @method \Illuminate\Database\Eloquent\Collection|Dataset[] datasets()
+ * @method \Illuminate\Database\Eloquent\Builder datasets()
+ */
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // 🔗 Relasi ke Dataset (hasil asesmen harian)
+    public function datasets()
+    {
+        return $this->hasMany(Dataset::class);
+    }
+
+    // 📅 Ambil asesmen hari ini
+    public function assessmentHariIni()
+    {
+        return $this->datasets()->whereDate('created_at', Carbon::today())->first();
+    }
+
+    // 😌 Status stres berdasarkan skor terakhir (1-5)
+    public function statusStres()
+    {
+        $latest = $this->datasets()->latest()->first();
+        if (!$latest) return 'Belum ada data';
+
+        $score = $latest->stress_score;
+        if ($score >= 4) return 'Berat';
+        if ($score == 3) return 'Sedang';
+        return 'Ringan';
+    }
+
+    // 😴 Status kelelahan berdasarkan skor terakhir (1-5)
+    public function statusKelelahan()
+    {
+        $latest = $this->datasets()->latest()->first();
+        if (!$latest) return 'Belum ada data';
+
+        $score = $latest->kelelahan_fisik;
+        if ($score >= 4) return 'Berat';
+        if ($score == 3) return 'Sedang';
+        return 'Ringan';
+    }
+
+    // 📊 Grafik stres 7 hari terakhir
+    public function getStresByDay()
+    {
+        $data = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+            $avg = $this->datasets()
+                ->whereDate('created_at', $date)
+                ->avg('stress_score');
+            $data[] = round($avg ?? 0, 1);
+        }
+        return $data;
     }
 }

@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Dataset extends Model
 {
-    protected $table = 'datasets'; // sesuaikan migration
+    protected $table = 'datasets';
+
     protected $fillable = [
+        'user_id', // ← TAMBAHKAN INI
         'jam_tidur',
         'jam_belajar',
         'screen_time',
@@ -18,4 +20,10 @@ class Dataset extends Model
         'kelelahan_fisik',
         'kategori'
     ];
+
+    // Relasi ke User (opsional tapi disarankan)
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class);
+    }
 }

@@ -102,7 +102,11 @@
         <div class="card-header">
             Data Mahasiswa (Total: {{ $datasets->count() }})
             <a href="/dataset/create" class="btn btn-primary btn-sm float-end">Tambah Data Baru</a>
+            <a href="/dataset/import" class="btn btn-success btn-sm float-end me-2">
+                Import Data
+            </a>
         </div>
+
         <div class="card-body table-responsive">
             <table class="table table-bordered table-striped">
                 <thead class="table-light">
