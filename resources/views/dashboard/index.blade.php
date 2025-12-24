@@ -30,7 +30,7 @@
     <div class="col-md-3">
         <div class="card text-center shadow-sm">
             <div class="card-body">
-                <h5>Status Stres</h5>
+                <h5>Status Stres Terakhir</h5>
                 <h1 class="text-danger">{{ $statusStres }}</h1>
                 <small class="text-muted">Berdasarkan prediksi terakhir</small>
             </div>
@@ -41,8 +41,8 @@
     <div class="col-md-3">
         <div class="card text-center shadow-sm">
             <div class="card-body">
-                <h5>Status Kelelahan</h5>
-                <h1 class="text-warning">{{ $statusKelelahan }}</h1>
+                <h5>Waktu Prediksi Terakhir</h5>
+                <h1 class="text-warning">-</h1>
                 <small class="text-muted">Berdasarkan prediksi terakhir</small>
             </div>
         </div>

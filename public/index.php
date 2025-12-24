@@ -1,5 +1,7 @@
 <?php
 
+date_default_timezone_set('Asia/Makassar');
+
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));

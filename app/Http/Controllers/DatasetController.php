@@ -4,15 +4,17 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Dataset;
+use App\Models\Prediction;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\DatasetImport;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Auth; // ✅ IMPORT INI WAJIB ADA
+use Illuminate\Support\Facades\Session;
+use App\Models\User;
 
 class DatasetController extends Controller
 {
     public function index()
     {
-        // Hanya tampilkan data milik user yang login
         $datasets = Auth::user()->datasets;
         $fields = [
             'jam_tidur',
@@ -49,9 +51,8 @@ class DatasetController extends Controller
             'kategori' => 'required|in:ringan,sedang,berat',
         ]);
 
-        // ✅ TAMBAHKAN user_id
         $data = $request->all();
-        $data['user_id'] = Auth::id();
+        $data['user_id'] = Auth::id(); // ✅ Sekarang berjalan normal
 
         Dataset::create($data);
         return redirect()->route('dataset.index')->with('success', 'Data berhasil ditambahkan!');
@@ -82,8 +83,11 @@ class DatasetController extends Controller
             'kelelahan_fisik'
         ];
 
-        // ✅ Ambil data training milik user yang login
-        $trainingData = Auth::user()->datasets;
+        /** @var User $user */
+        $user = Auth::user();
+        $trainingData = $user->datasets()
+            ->whereNotIn('kategori', ['prediksi'])
+            ->get();
 
         if ($trainingData->isEmpty()) {
             return back()->withErrors(['Tidak ada data training. Silakan tambah data terlebih dahulu.']);
@@ -124,12 +128,29 @@ class DatasetController extends Controller
         }
         $prediction = array_search(max($votes), $votes);
 
-        return view('dataset.index', [
-            'datasets' => $trainingData,
-            'fields' => array_merge($fields, ['kategori']),
-            'prediction' => $prediction,
-            'nearest' => $nearest,
+        Prediction::create([
+            'user_id' => Auth::id(),
+            'jam_tidur' => $request->jam_tidur,
+            'jam_belajar' => $request->jam_belajar,
+            'screen_time' => $request->screen_time,
+            'tugas_mingguan' => $request->tugas_mingguan,
+            'aktif_organisasi' => $request->aktif_organisasi,
+            'stress_score' => $request->stress_score,
+            'kualitas_tidur' => $request->kualitas_tidur,
+            'kelelahan_fisik' => $request->kelelahan_fisik,
+            'hasil_prediksi' => $prediction,
+            'nearest_data' => $nearest,
+            'k_value' => $request->k
         ]);
+
+        // ✅ SIMPAN HASIL KE SESSION
+        Session::flash('prediction_result', [
+            'prediction' => $prediction,
+            'nearest' => $nearest
+        ]);
+
+        // ✅ REDIRECT DENGAN ANCHOR YANG BENAR
+        return redirect()->route('dataset.index')->withFragment('prediction-result');
     }
 
     public function showImport()
@@ -159,5 +180,15 @@ class DatasetController extends Controller
             $sum += pow($value - $data2[$key], 2);
         }
         return sqrt($sum);
+    }
+
+    public function clear()
+    {
+        // Hapus semua dataset milik user yang login (kecuali prediksi)
+        Auth::user()->datasets()
+            ->delete();
+
+        return redirect()->route('dataset.index')
+            ->with('success', 'Semua data dataset berhasil dihapus!');
     }
 }

@@ -39,4 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/dataset', [DatasetController::class, 'store'])->name('dataset.store');
     Route::get('/dataset/import', [DatasetController::class, 'showImport'])->name('dataset.import');
     Route::post('/dataset/import', [DatasetController::class, 'import'])->name('dataset.import.process');
+    Route::get('/report', [ReportController::class, 'index'])->name('report.index');
+    Route::delete('/dataset/clear', [DatasetController::class, 'clear'])->name('dataset.clear');
+    Route::delete('/report/clear', [ReportController::class, 'clear'])->name('report.clear');
 });

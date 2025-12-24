@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Dataset;
+use App\Models\Prediction; // ← Tambahkan ini
 use Illuminate\Support\Carbon;
 
 /**
@@ -15,6 +16,9 @@ use Illuminate\Support\Carbon;
  *
  * @method \Illuminate\Database\Eloquent\Collection|Dataset[] datasets()
  * @method \Illuminate\Database\Eloquent\Builder datasets()
+ * @method \Illuminate\Database\Eloquent\Collection|Prediction[] predictions()
+ * @method \Illuminate\Database\Eloquent\Builder predictions()
+ * 
  */
 class User extends Authenticatable
 {
@@ -45,6 +49,12 @@ class User extends Authenticatable
         return $this->hasMany(Dataset::class);
     }
 
+    // 🔗 Relasi ke Prediction (hasil prediksi KNN)
+    public function predictions()
+    {
+        return $this->hasMany(Prediction::class);
+    }
+    
     // 📅 Ambil asesmen hari ini
     public function assessmentHariIni()
     {
